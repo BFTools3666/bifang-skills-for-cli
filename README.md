@@ -17,7 +17,7 @@ cargo test --workspace
 
 ## Harness 能力
 
-`cli.adapter` 提供创建、项目结构检查和版本处理，沿用 `rust.core` 与 `rust.dependency-review`。接入已有项目时识别声明 CLI 接口的 Cargo 工作区。`cli.package` 提供项目已启用的 macOS、Windows 或 Linux 原生二进制构建，以及归档副本的版本核对。
+`cli.adapter` 提供创建、项目结构检查和版本处理，沿用 `rust.core` 与 `rust.dependency-review`。自动接入读取 Cargo 工作区的 CLI 接口声明，以 `<项目 ID>_cli` 成员目录为候选，再用 Cargo 元数据核对二进制和共享 Core。`cli.package` 提供项目已启用的 macOS、Windows 或 Linux 原生二进制构建，以及归档副本的版本核对。
 
 在已登记 CLI 能力包的 Harness 根同步。将同步结果的 `cache` 路径传给加载命令。
 

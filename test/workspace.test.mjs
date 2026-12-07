@@ -26,15 +26,23 @@ test('creates a Cargo workspace, exposes the CLI test route, and guards existing
   assert.equal(run('create', root, 'workspace_tool').status, 1);
   assert.equal(fs.readFileSync(cargo, 'utf8'), original);
   assert.deepEqual(JSON.parse(run('check', root).stdout), report);
+
+  fs.renameSync(path.join(root, 'workspace_tool_cli'), path.join(root, 'command'));
+  fs.writeFileSync(cargo, original.replace('"workspace_tool_cli"', '"command"'));
+  const moved = run('check', root);
+  assert.equal(moved.status, 0, moved.error?.message ?? moved.stderr);
+  assert.equal(JSON.parse(moved.stdout).member, 'command');
 });
 
-test('adoption identifies the declared CLI member and its targets', () => {
+test('adoption identifies the declared CLI crate directory once', () => {
   const base = {
-    directory: '.',
+    directory: 'workspace_tool_cli',
     cargoFacts: { interfaces: ['cli'], projectId: 'workspace_tool', platforms: ['macos'] },
   };
   const files = { mark: file => ['Cargo.toml', 'workspace_tool_cli/Cargo.toml'].includes(file) };
   assert.deepEqual(detect({ ...base, files }), { selection: ['cli.adapter'], targets: ['macos'] });
-  assert.match(detect({ ...base, files: { mark: () => false } }).reason, /缺少/u);
+  assert.equal(detect({ ...base, directory: '.', files }), null);
+  assert.equal(detect({ ...base, directory: 'workspace_tool_core', files }), null);
+  assert.equal(detect({ ...base, files: { mark: () => false } }), null);
   assert.equal(detect({ ...base, files, cargoFacts: { interfaces: ['mcp'] } }), null);
 });

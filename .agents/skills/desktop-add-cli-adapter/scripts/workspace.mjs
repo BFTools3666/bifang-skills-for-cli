@@ -71,7 +71,7 @@ export async function check(context) {
   const manifest = ['--manifest-path', manifestPath, '-p', member.name];
   return {
     status: 'structure-verified',
-    member: member.name,
+    member: path.posix.dirname(manifestPath),
     platforms: facts['target-platforms'],
     unit: { cwd: '.', command: 'cargo', args: ['test', ...manifest], reporter: 'cargo' },
     workspace: { technologies: ['Rust'], development: [
@@ -81,15 +81,11 @@ export async function check(context) {
 }
 
 export function detect({ directory, cargoFacts, files }) {
-  if (!cargoFacts.interfaces.includes('cli')) return null;
-  const name = cargoFacts.projectId && cargoFacts.projectId + '_cli';
+  const projectId = cargoFacts.projectId;
+  if (!projectId || !cargoFacts.interfaces.includes('cli') || directory !== projectId + '_cli' ||
+      !files.mark(path.posix.join(directory, 'Cargo.toml'))) return null;
   files.mark('Cargo.toml');
-  const found = name && files.mark(path.posix.join(directory, name, 'Cargo.toml'));
-  return {
-    selection: ['cli.adapter'],
-    targets: cargoFacts.platforms,
-    ...(found ? {} : { reason: 'CLI 接口声明缺少对应的 Cargo 二进制成员' }),
-  };
+  return { selection: ['cli.adapter'], targets: cargoFacts.platforms };
 }
 
 export async function version(context) {
