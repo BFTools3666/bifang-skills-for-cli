@@ -19,11 +19,11 @@ cargo test --workspace
 
 `cli.adapter` 提供创建、项目结构检查和版本处理，沿用 `rust.core` 与 `rust.dependency-review`。接入已有项目时识别声明 CLI 接口的 Cargo 工作区。`cli.package` 提供项目已启用的 macOS、Windows 或 Linux 原生二进制构建，以及归档副本的版本核对。
 
-在已登记 CLI 能力包的 Harness 根同步并加载。
+在已登记 CLI 能力包的 Harness 根同步。将同步结果的 `cache` 路径传给加载命令。
 
 ```sh
 node scripts/harness.mjs packs sync --pack cli
-node scripts/harness.mjs load --select cli.adapter
+node scripts/harness.mjs load --select cli.adapter --cache-dir '<同步结果的 cache 路径>'
 ```
 
 平级检出联调时运行 `node scripts/harness.mjs load --select cli.adapter --packs-dir ..`。
