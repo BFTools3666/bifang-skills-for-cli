@@ -26,13 +26,8 @@ export async function ship({ root, target, skillResource, rustAdapterBinding }) 
   if (!hostPlatform || target !== 'cli-' + hostPlatform || !facts['target-platforms'].includes(hostPlatform)) {
     throw new Error('Rust CLI 打包要求项目已启用当前原生宿主：' + target);
   }
-  const triple = /^host: (\S+)$/mu.exec(run('rustc', ['-vV'], root, '读取 Rust 宿主'))?.[1];
-  const architecture = { arm64: 'aarch64', x64: 'x86_64', ia32: 'i686' }[process.arch];
-  const system = hostPlatform === 'macos' ? 'darwin' : hostPlatform;
-  if (!triple || !architecture || !triple.startsWith(architecture + '-') || !triple.split('-').includes(system)) {
-    throw new Error('Rust CLI 打包要求 Rust 工具链与本机架构一致');
-  }
-  const { resolveCargoDeviceTarget } = await import(skillResource('rust.core', 'scripts/cargo_device_config.mjs').href);
+  const { resolveCargoDeviceTarget, rustHostTriple } = await import(skillResource('rust.core', 'scripts/cargo_device_config.mjs').href);
+  const triple = rustHostTriple(root);
   const { assertDependencyLocks } = await import(skillResource('rust.dependency-review', 'scripts/project_lock_policy.mjs').href);
   const { policy } = assertDependencyLocks(root, { rustTestManifests: [manifestPath] });
   const args = ['build', '--manifest-path', manifestPath, '-p', member.name, '--bin', binary, '--release',
