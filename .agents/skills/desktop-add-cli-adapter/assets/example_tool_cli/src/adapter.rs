@@ -8,7 +8,7 @@ use example_tool_core::{ScaffoldStatus, scaffold_status};
 /// 定义中性 CLI 的全局输出模式与唯一顶层命令。
 #[derive(Parser)]
 #[command(
-    name = env!("CARGO_PKG_NAME"),
+    name = env!("CARGO_BIN_NAME"),
     version = concat!("v", env!("CARGO_PKG_VERSION")),
     about,
     long_about = None

@@ -5,6 +5,8 @@ const platforms = ['macos', 'windows', 'linux'];
 const template = new URL('../assets/', import.meta.url);
 export const hostPlatform = { darwin: 'macos', win32: 'windows', linux: 'linux' }[process.platform];
 
+const publicName = projectId => projectId.endsWith('_cli') ? projectId : projectId + '_cli';
+
 function sharedWorkspace(skillResource) {
   return import(skillResource('rust.core', 'scripts/workspace.mjs').href);
 }
@@ -26,7 +28,8 @@ export async function initialize({ root, identity, options, skillResource }) {
   const { projectId } = identity;
   const member = projectId + '_cli';
   const files = ['Cargo.toml', 'src/adapter.rs', 'src/main.rs', 'tests/cli.rs']
-    .map(file => [file, fs.readFileSync(new URL('example_tool_cli/' + file, template), 'utf8').replaceAll('example_tool', projectId)]);
+    .map(file => [file, fs.readFileSync(new URL('example_tool_cli/' + file, template), 'utf8')
+      .replaceAll('example_tool', projectId).replaceAll('bifang_template_cli_binary', publicName(projectId))]);
   const dependencies = fs.readFileSync(new URL('workspace-dependencies.toml', template), 'utf8')
     .replace(/^\[workspace\.dependencies\]\r?\n/u, '').trimEnd();
   const shared = await sharedWorkspace(skillResource);
@@ -47,35 +50,50 @@ export async function initialize({ root, identity, options, skillResource }) {
     .replace(/^interfaces = \[\]$/mu, 'interfaces = ["cli"]')
     .replace(/^\[workspace\.dependencies\]$/mu, '$&\n' + dependencies);
   fs.writeFileSync(cargo, next);
+  fs.writeFileSync(path.join(root, 'cli-smoke.json'), JSON.stringify({ args: ['scaffold', 'status', '--json'] }, null, 2) + '\n',
+    { flag: 'wx' });
   return { member, platforms: identity.targetPlatforms };
 }
 
-export async function cliWorkspace({ root, skillResource }) {
+export async function cliWorkspace({ root, skillResource, rustAdapterBinding }) {
   root = fs.realpathSync(root);
+  if (rustAdapterBinding) {
+    const { binary, data, manifestPath, member, targetPlatforms, workspaceRoot } = rustAdapterBinding;
+    const entry = member.targets.find(target => target.name === binary && target.kind.includes('bin'))?.src_path;
+    return { facts: { 'target-platforms': targetPlatforms }, member, binary, entry, manifestPath, data, workspaceRoot };
+  }
   const shared = await sharedWorkspace(skillResource);
   const { facts, members, core, data, workspaceRoot } = shared.workspace(root);
   const name = facts['project-id'] + '_cli';
   const member = members.find(pkg => pkg.name === name);
-  const binary = member?.targets.find(target => target.name === name && target.kind.includes('bin'));
+  const bins = member?.targets.filter(target => target.kind.includes('bin')) ?? [];
+  const binary = bins.find(target => target.name === name) ?? bins.find(target => target.name === publicName(facts['project-id']));
   if (!facts.interfaces.includes('cli') || !member || !binary || !member.dependencies.some(dep => dep.name === core.name)) {
     throw new Error('项目缺少 Rust CLI 二进制、接口元数据或共享核心依赖');
   }
   if (member.version !== core.version) throw new Error('CLI 版本与共享核心不一致');
   const manifestPath = path.relative(root, member.manifest_path).split(path.sep).join('/');
   if (manifestPath.startsWith('../') || path.isAbsolute(manifestPath)) throw new Error('CLI 清单必须位于项目目录内');
-  return { facts, member, binary: binary.name, manifestPath, data, workspaceRoot, shared };
+  return { facts, member, binary: binary.name, entry: binary.src_path, manifestPath, core, data, workspaceRoot, shared };
 }
 
 export async function check(context) {
-  const { facts, member, binary, manifestPath } = await cliWorkspace(context);
+  const { facts, member, binary, manifestPath, core } = await cliWorkspace(context);
   const manifest = ['--manifest-path', manifestPath, '-p', member.name];
+  const rustCore = core && path.relative(fs.realpathSync(context.root), path.dirname(core.manifest_path)).split(path.sep).join('/');
+  const coreTests = core ? ['-p', core.name] : [];
+  const run = ['run', ...manifest, '--bin', binary, '--'];
   return {
     status: 'structure-verified',
     member: path.posix.dirname(manifestPath),
+    binary,
+    ...(rustCore ? { rustCore } : {}),
     platforms: facts['target-platforms'],
-    unit: { cwd: '.', command: 'cargo', args: ['test', ...manifest], reporter: 'cargo' },
+    unit: { cwd: '.', command: 'cargo', args: ['test', ...manifest, ...coreTests], reporter: 'cargo',
+      ...(rustCore ? { includeFrameworkCore: true } : {}) },
     workspace: { technologies: ['Rust'], development: [
-      { id: 'cli', cwd: '.', command: 'cargo', args: ['run', ...manifest, '--bin', binary, '--', '--help'] },
+      { id: 'cli', cwd: '.', command: 'cargo', args: [...run, '--help'], default: true },
+      { id: 'cli-run', cwd: '.', command: 'cargo', args: run, forwardArgs: true },
     ] },
   };
 }
@@ -89,6 +107,7 @@ export function detect({ directory, cargoFacts, files }) {
 }
 
 export async function version(context) {
+  if (context.rustAdapterBinding) return context.rustAdapterBinding.member.version;
   const { shared } = await cliWorkspace(context);
   return shared.version({ root: fs.realpathSync(context.root) });
 }

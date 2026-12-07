@@ -1,8 +1,10 @@
 use std::process::Command;
 
+const BINARY: &str = "bifang_template_cli_binary";
+
 /// 返回指向真实编译产物的命令，避免每个用例重复拼装二进制名。
 fn cmd() -> Command {
-    Command::new(env!(concat!("CARGO_BIN_EXE_", env!("CARGO_PKG_NAME"))))
+    Command::new(env!("CARGO_BIN_EXE_bifang_template_cli_binary"))
 }
 
 /// 校验 stdout 只包含一个无 BOM、以换行结尾且可解析的 JSON 文档。
@@ -88,12 +90,7 @@ fn reports_the_workspace_version() {
     assert!(output.status.success());
     assert_eq!(
         String::from_utf8(output.stdout).unwrap(),
-        concat!(
-            env!("CARGO_PKG_NAME"),
-            " v",
-            env!("CARGO_PKG_VERSION"),
-            "\n"
-        )
+        format!("{BINARY} v{}\n", env!("CARGO_PKG_VERSION"))
     );
 }
 
