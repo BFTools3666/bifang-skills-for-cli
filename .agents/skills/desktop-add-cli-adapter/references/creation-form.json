@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "title": "Rust CLI 项目配置",
+  "targetPlatforms": {
+    "label": "CLI 运行平台",
+    "options": [
+      { "value": "macos", "label": "macOS" },
+      { "value": "windows", "label": "Windows" },
+      { "value": "linux", "label": "Linux" }
+    ]
+  },
+  "fields": []
+}

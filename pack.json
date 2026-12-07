@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "cli",
+  "title": "Rust CLI",
+  "repository": {
+    "url": "https://github.com/BFTools3666/bifang-skills-for-cli",
+    "branch": "main"
+  },
+  "capabilities": [
+    {
+      "id": "cli.adapter",
+      "title": "Rust 命令行项目适配器",
+      "keywords": ["Rust CLI", "命令行", "Clap", "JSON 输出", "退出码"],
+      "phase": "implement",
+      "skill": ".agents/skills/desktop-add-cli-adapter/SKILL.md",
+      "requires": ["rust.core", "rust.dependency-review"],
+      "includes": ["cli.package"],
+      "projectEntry": true,
+      "memberSuffix": "cli",
+      "workspaceLayout": "nested",
+      "memberProjectId": true,
+      "creationForm": "references/creation-form.json",
+      "hooks": {
+        "initialize": ".agents/skills/desktop-add-cli-adapter/scripts/workspace.mjs",
+        "check": ".agents/skills/desktop-add-cli-adapter/scripts/workspace.mjs",
+        "detect": ".agents/skills/desktop-add-cli-adapter/scripts/workspace.mjs",
+        "version": ".agents/skills/desktop-add-cli-adapter/scripts/workspace.mjs",
+        "renderVersion": ".agents/skills/desktop-add-cli-adapter/scripts/workspace.mjs"
+      },
+      "omitFromDownstream": ["scripts"]
+    },
+    {
+      "id": "cli.package",
+      "title": "Rust CLI 本机二进制打包",
+      "keywords": ["CLI 制品", "Rust 二进制", "本机打包"],
+      "phase": "deliver",
+      "skill": ".agents/skills/bifang-package-rust-cli/SKILL.md",
+      "requires": ["cli.adapter"],
+      "packageForm": "references/package-form.json",
+      "hooks": {
+        "ship": ".agents/skills/bifang-package-rust-cli/scripts/release.mjs"
+      },
+      "omitFromDownstream": ["scripts"]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "title": "Rust CLI 本机二进制打包",
+  "targetPrompt": "选择当前宿主对应的 CLI 二进制",
+  "targets": [
+    {
+      "value": "cli-macos",
+      "label": "macOS 命令行二进制",
+      "workflow": "ship",
+      "guidance": "在启用 macOS 的项目中，从 macOS 原生宿主构建本机架构的可执行文件。"
+    },
+    {
+      "value": "cli-windows",
+      "label": "Windows 命令行二进制",
+      "workflow": "ship",
+      "guidance": "在启用 Windows 的项目中，从 Windows 原生宿主构建本机架构的 .exe 文件。"
+    },
+    {
+      "value": "cli-linux",
+      "label": "Linux 命令行二进制",
+      "workflow": "ship",
+      "guidance": "在启用 Linux 的项目中，从 Linux 原生宿主构建本机架构的可执行文件。"
+    }
+  ],
+  "confirmations": [
+    "确认目标的系统、原生架构和源码版本，复核归档副本的 --version 和摘要。"
+  ]
+}
