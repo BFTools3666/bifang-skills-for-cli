@@ -12,7 +12,7 @@ description: 为共享 Rust core 接入可非交互调用的 CLI，明确参数�
 3. 实现可稳定解析的 `--json`、独立标准错误和有意义的退出码。`--help` 可以离线调用，`--version` 从权威版本拼接一次 `v`，常规操作允许非交互调用。
 4. 检查真实二进制的核心映射、成功与失败 JSON、标准流、稳定退出码、`--help` 和 `--version`。新项目的中性命令只返回脚手架状态。
 
-在 Workspace 根用 `pnpm run dev <成员 ID> cli-run -- scaffold status --json` 运行真实命令。`debug` 接受相同参数。入口 `cli` 可查看帮助。
+在 Workspace 根用 `pnpm run dev <成员 ID> cli-run "--" scaffold status --json` 运行真实命令。PowerShell 调用 `pnpm.ps1` 时请保留 `"--"` 的引号。`debug` 接受相同参数。入口 `cli` 可查看帮助。
 
 [产品命令示例](references/product-command.md)覆盖基于 Core 的错误映射、配置优先级、超时及取消和真实进程测试。按项目接口规格实施。
 
