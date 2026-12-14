@@ -6,9 +6,11 @@
     "url": "https://github.com/BFTools3666/bifang-skills-for-cli",
     "branch": "main"
   },
+  "developmentEnv": { "debug": { "RUST_BACKTRACE": "1" } },
   "capabilities": [
     {
       "id": "cli.adapter",
+      "cargoBinary": { "dependency": "clap", "source": "\\bclap\\s*::", "sourceRequiredWith": ["rmcp"] },
       "title": "Rust 命令行项目适配器",
       "keywords": ["Rust CLI", "命令行", "Clap", "JSON 输出", "退出码"],
       "phase": "implement",
@@ -31,6 +33,7 @@
     },
     {
       "id": "cli.package",
+      "cargoBinaryOf": "cli.adapter",
       "title": "Rust CLI 本机二进制打包",
       "keywords": ["CLI 制品", "Rust 二进制", "本机打包"],
       "phase": "deliver",
