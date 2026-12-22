@@ -29,7 +29,7 @@
         "version": ".agents/skills/desktop-add-cli-adapter/scripts/workspace.mjs",
         "renderVersion": ".agents/skills/desktop-add-cli-adapter/scripts/workspace.mjs"
       },
-      "omitFromDownstream": ["scripts"]
+      "omitFromDownstream": ["scripts", "references/cli-mcp-shared-core.md"]
     },
     {
       "id": "cli.package",

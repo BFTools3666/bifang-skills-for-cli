@@ -2,6 +2,8 @@
 
 Rust 命令行项目能力包。Clap 处理参数和帮助，Tokio 托管异步入口，共用 Rust Core 提供业务用例。中性脚手架提供 `scaffold status`、`--help`、`--version` 和可非交互调用的 JSON 输出。
 
+同一产品同时提供 CLI 与 MCP 时，两端调用同一份领域库。 [CLI 与 MCP 共用领域库](.agents/skills/desktop-add-cli-adapter/references/cli-mcp-shared-core.md)
+
 ## 本地体验
 
 需要平级的 `bifang-skills-for-rust`、Node.js 和其共享 Rust 模板要求的工具链。选择一个尚未创建的目录。共享能力包位于其他位置时，在创建与检查命令追加 `--rust-core <能力包目录>`。
