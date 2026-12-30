@@ -9,11 +9,11 @@ Rust 命令行项目能力包。Clap 处理参数和帮助，Tokio 托管异步�
 需要平级的 `bifang-skills-for-rust`、Node.js 和其共享 Rust 模板要求的工具链。选择一个尚未创建的目录。共享能力包位于其他位置时，在创建与检查命令追加 `--rust-core <能力包目录>`。
 
 ```sh
-node scaffold.mjs create /tmp/bifang_cli_demo bifang_cli_demo
-node scaffold.mjs check /tmp/bifang_cli_demo
-cd /tmp/bifang_cli_demo
-cargo run -p bifang_cli_demo_cli -- --help
-cargo run -p bifang_cli_demo_cli -- scaffold status --json
+node scaffold.mjs create /tmp/example_tool example_tool
+node scaffold.mjs check /tmp/example_tool
+cd /tmp/example_tool
+cargo run -p example_tool_cli -- --help
+cargo run -p example_tool_cli -- scaffold status --json
 cargo test --workspace
 ```
 
