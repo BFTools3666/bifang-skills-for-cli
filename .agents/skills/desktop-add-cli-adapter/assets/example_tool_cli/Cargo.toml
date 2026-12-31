@@ -16,8 +16,8 @@ rust-version = "1.100.0"
 clap = { version = "4.6.10", features = ["derive"] }
 jiff = "1.1.1"
 serde = { version = "1.0.230", features = ["derive"] }
-serde_json = "1.0.157"
-tokio = { version = "1.55.0", default-features = false, features = ["macros", "rt"] }
+serde_json = "1.0.158"
+tokio = { version = "1.55.1", default-features = false, features = ["macros", "rt"] }
 
 [package]
 name = "bifang_template_cli_package"
