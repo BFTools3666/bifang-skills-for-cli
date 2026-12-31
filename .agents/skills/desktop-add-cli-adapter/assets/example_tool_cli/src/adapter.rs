@@ -3,7 +3,20 @@ use std::{io::Write, process::ExitCode};
 use clap::{Args, Parser, Subcommand};
 use serde::Serialize;
 
-use example_tool_core::{ScaffoldStatus, scaffold_status};
+/// 表示工程骨架是否就绪，以及是否仍需补充产品定义。
+#[derive(Debug, PartialEq, Eq)]
+struct ScaffoldStatus {
+    initialized: bool,
+    product_definition_required: bool,
+}
+
+/// 查询中性脚手架状态。仅当需要多程序共享 Rust 逻辑时再提取到共享领域库。
+async fn scaffold_status() -> ScaffoldStatus {
+    ScaffoldStatus {
+        initialized: true,
+        product_definition_required: true,
+    }
+}
 
 /// 定义中性 CLI 的全局输出模式与唯一顶层命令。
 #[derive(Parser)]
