@@ -1,6 +1,6 @@
 # bifang-skills-for-cli
 
-Rust 命令行项目能力包。Clap 处理参数和帮助，Tokio 托管异步入口，共用 Rust Core 提供业务用例。中性脚手架提供 `scaffold status`、`--help`、`--version` 和可非交互调用的 JSON 输出。
+Rust 命令行项目能力包。默认采用单 Crate 扁平结构，Clap 处理参数和帮助，Tokio 托管异步入口；仅当业务需要 Rust 实现且会被其他程序复用时，再提取共享领域库。中性脚手架提供 `scaffold status`、`--help`、`--version` 和可非交互调用的 JSON 输出。
 
 同一产品同时提供 CLI 与 MCP 时，两端调用同一份领域库。 [CLI 与 MCP 共用领域库](.agents/skills/desktop-add-cli-adapter/references/cli-mcp-shared-core.md)
 
@@ -19,7 +19,7 @@ cargo test --workspace
 
 ## Harness 能力
 
-`cli.adapter` 提供创建、项目结构检查和版本处理，沿用 `rust.core` 与 `rust.dependency-review`。既有项目接入时从 Cargo 元数据确认所选包和二进制，保留现有名称。`cli.package` 支持项目已启用的 macOS、Windows 或 Linux 原生构建，并从归档副本核对架构、版本、帮助和只读 JSON 命令。既有项目可用 `cli-smoke.json` 注册 JSON 验收入口。
+`cli.adapter` 提供单 Crate 扁平创建、项目结构检查和版本处理，沿用 `rust.core` 与 `rust.dependency-review`（不强制预先拆出 `_core`）。既有项目接入时从 Cargo 元数据确认所选包和二进制，保留现有名称。`cli.package` 支持项目已启用的 macOS、Windows 或 Linux 原生构建，并从归档副本核对架构、版本、帮助和只读 JSON 命令。既有项目可用 `cli-smoke.json` 注册 JSON 验收入口。
 
 在 Workspace 根运行 `pnpm --silent run dev <成员 ID> cli-run "--" scaffold status --json`。PowerShell 调用 `pnpm.ps1` 时请保留引号，以便将 `--` 传给 Workspace 入口。实施产品命令后，可在 `--` 后传入实际命令和参数，并更新项目根的 `cli-smoke.json`。
 

@@ -19,7 +19,7 @@
       "includes": ["cli.package"],
       "projectEntry": true,
       "memberSuffix": "cli",
-      "workspaceLayout": "nested",
+      "workspaceLayout": "flat",
       "memberProjectId": true,
       "creationForm": "references/creation-form.json",
       "hooks": {

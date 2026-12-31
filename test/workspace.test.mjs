@@ -9,7 +9,7 @@ import { check, detect, version } from '../.agents/skills/desktop-add-cli-adapte
 
 const entry = fileURLToPath(new URL('../scaffold.mjs', import.meta.url));
 
-test('creates a Cargo workspace, exposes the CLI test route, and guards existing projects', t => {
+test('creates a flat single-crate Cargo workspace, exposes the CLI test route, and guards existing projects', t => {
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'bifang-cli-scaffold-'));
   t.after(() => fs.rmSync(parent, { recursive: true, force: true }));
   const root = path.join(parent, 'workspace_tool');
@@ -17,11 +17,11 @@ test('creates a Cargo workspace, exposes the CLI test route, and guards existing
   const created = run('create', root, 'workspace_tool');
   assert.equal(created.status, 0, created.error?.message ?? created.stderr);
   const report = JSON.parse(created.stdout);
-  assert.equal(report.member, 'workspace_tool_cli');
-  assert.equal(report.rustCore, 'workspace_tool_core');
-  assert.equal(report.unit.includeFrameworkCore, true);
-  assert.deepEqual(report.unit.args, ['test', '--manifest-path', 'workspace_tool_cli/Cargo.toml', '-p', 'workspace_tool_cli',
-    '-p', 'workspace_tool_core']);
+  assert.equal(report.member, '.');
+  assert.equal(report.binary, 'workspace_tool_cli');
+  assert.equal(report.rustCore, undefined);
+  assert.equal(report.unit.includeFrameworkCore, undefined);
+  assert.deepEqual(report.unit.args, ['test', '--manifest-path', 'Cargo.toml', '-p', 'workspace_tool_cli']);
   const [help, runCommand] = report.workspace.development;
   assert.equal(help.default, true);
   assert.deepEqual(help.args, [...runCommand.args, '--help']);
@@ -32,38 +32,38 @@ test('creates a Cargo workspace, exposes the CLI test route, and guards existing
   const cargo = path.join(root, 'Cargo.toml');
   const original = fs.readFileSync(cargo, 'utf8');
   assert.match(original, /^interfaces = \["cli"\]$/mu);
+  assert.equal(fs.existsSync(path.join(root, 'workspace_tool_core')), false);
   assert.equal(run('create', root, 'workspace_tool').status, 1);
   assert.equal(fs.readFileSync(cargo, 'utf8'), original);
   assert.deepEqual(JSON.parse(run('check', root).stdout), report);
-
-  fs.renameSync(path.join(root, 'workspace_tool_cli'), path.join(root, 'command'));
-  fs.writeFileSync(cargo, original.replace('"workspace_tool_cli"', '"command"'));
-  const moved = run('check', root);
-  assert.equal(moved.status, 0, moved.error?.message ?? moved.stderr);
-  assert.equal(JSON.parse(moved.stdout).member, 'command');
 });
 
-test('adoption identifies the declared CLI crate directory once', () => {
+test('adoption identifies both flat single-crate and legacy nested CLI directories', () => {
   const base = {
-    directory: 'workspace_tool_cli',
     cargoFacts: { interfaces: ['cli'], projectId: 'workspace_tool', platforms: ['macos'] },
   };
-  const files = { mark: file => ['Cargo.toml', 'workspace_tool_cli/Cargo.toml'].includes(file) };
-  assert.deepEqual(detect({ ...base, files }), { selection: ['cli.adapter'], targets: ['macos'] });
-  assert.equal(detect({ ...base, directory: '.', files }), null);
-  assert.equal(detect({ ...base, directory: 'workspace_tool_core', files }), null);
-  assert.equal(detect({ ...base, files: { mark: () => false } }), null);
-  assert.equal(detect({ ...base, files, cargoFacts: { interfaces: ['mcp'] } }), null);
+  const nestedFiles = { mark: file => ['Cargo.toml', 'workspace_tool_cli/Cargo.toml'].includes(file) };
+  assert.deepEqual(detect({ ...base, directory: 'workspace_tool_cli', files: nestedFiles }),
+    { selection: ['cli.adapter'], targets: ['macos'] });
+  assert.equal(detect({ ...base, directory: '.', files: nestedFiles }), null);
+  assert.equal(detect({ ...base, directory: 'workspace_tool_core', files: nestedFiles }), null);
+
+  const flatFiles = { mark: file => file === 'Cargo.toml' };
+  assert.deepEqual(detect({ ...base, directory: '.', files: flatFiles }),
+    { selection: ['cli.adapter'], targets: ['macos'] });
+  assert.equal(detect({ ...base, directory: '.', files: { mark: () => false } }), null);
+  assert.equal(detect({ ...base, directory: '.', files: flatFiles, cargoFacts: { interfaces: ['mcp'], projectId: 'workspace_tool' } }), null);
 });
 
-test('a new member with a CLI suffix uses that suffix once in its public binary', t => {
+test('a new member with a CLI suffix uses that suffix once in its crate and public binary', t => {
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'bifang-cli-naming-'));
   t.after(() => fs.rmSync(parent, { recursive: true, force: true }));
   const root = path.join(parent, 'tool_cli');
   const created = spawnSync(process.execPath, [entry, 'create', root, 'tool_cli'], { encoding: 'utf8', timeout: 45_000 });
   assert.equal(created.status, 0, created.error?.message ?? created.stderr);
-  const { member, workspace } = JSON.parse(created.stdout);
-  assert.equal(member, 'tool_cli_cli');
+  const { member, binary, workspace } = JSON.parse(created.stdout);
+  assert.equal(member, '.');
+  assert.equal(binary, 'tool_cli');
   assert.equal(workspace.development.find(route => route.id === 'cli-run').args.at(-2), 'tool_cli');
 });
 

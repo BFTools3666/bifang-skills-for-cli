@@ -5,7 +5,7 @@
 ## 调用模式
 
 - 产品规格仍为 `Draft` 的中性 Rust 脚手架只允许 `scaffold status`；其成功 JSON 数据包含 `productDefinitionRequired=true`。该命令是生命周期提示，不是业务命令，必须在产品定义获批后的实施中被删除或替换。
-- 新建 CLI 的目录、Cargo 包和 Rust crate 从项目的 ASCII `snake_case` 标识派生。公开二进制以 `_cli` 结尾，标识已有该后缀时沿用一次。已有项目保留接入时选定的 Cargo 包和公开二进制名。
+- 新建 CLI 默认采用单 Crate 扁平结构，Cargo 包名和公开二进制以 `_cli` 结尾（项目标识已有该后缀时沿用一次）。已有项目保留接入时选定的 Cargo 包和公开二进制名。仅在需要与其他程序共享 Rust 业务时提取领域库到 `framework/`。
 - 所有核心操作必须支持完全非交互调用。
 - 所有核心操作必须支持 `--json`。
 - JSON 模式的标准输出只能包含一个完整 JSON 文档，不得混入日志、进度条、颜色或解释文本。
